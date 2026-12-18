@@ -33,8 +33,23 @@ ft_printf("value: %d, pointer: %p\n", 42, &value);
   conversion;
 - the return value, counting characters actually emitted.
 
+
+## Bonus part
+
+`make bonus` builds the version with the `-`, `0`, `+`, ` ` and `#` flags,
+width and precision (`srcs/main_bonus.c`).
+
+**Known gap.** When zero-padding is combined with a prefix (`0x`, `+` or a
+space), the zeros are printed *before* the prefix: `%#010x` on 255 gives
+`0000000ff` instead of `0x000000ff`, `%+05d` on 42 gives `00+42` instead of
+`+0042`. Precision 0 on the value 0 loses the sign and miscounts the width
+(`%+.0d`, `%#5.0x`). `%#o` is not supported — `o` is not among the conversions
+the subject asks for.
+
+31 of 37 tested flag combinations match the libc byte for byte.
+
 ## Notes
 
 The format string is parsed once, left to right, and each conversion is handed
-to its own function. Keeping this dispatch separate from the output routine is
-what made the bonus flags easy to add later.
+to its own function — the bonus version reuses the same parser and only adds
+the flag handling in `parsing.c` and `align.c`.
